@@ -57,7 +57,7 @@ body {
     justify-content: center;
 }
 
-#proj1 {
+#proj {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -67,6 +67,11 @@ body {
     padding-right: 7vh;
     padding-bottom: 8vh;
     border-radius: 10px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
 }
 
 #projDesc {
