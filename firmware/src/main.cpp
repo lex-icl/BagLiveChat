@@ -4,7 +4,7 @@
 #include "img.h"
 
 TFT_eSPI tft = TFT_eSPI();
-LiquidCrystal_I2C lcd(0x27, 20, 4);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
 
 void setup()
 {
@@ -16,7 +16,7 @@ void setup()
   delay(1000);
   tft.fillScreen(TFT_BLACK);
   delay(1000);
-  tft.pushImage(0, 0, img_width, img_height, img_data);
+  tft.pushImage(0, 0, 320, 240, img.bin);
   lcd.init();
   lcd.begin(20, 4);
   lcd.backlight();
@@ -24,14 +24,12 @@ void setup()
 
 void loop() 
 {
-  lcd.setCursor(3, 1);
+  lcd.setCursor(3, 0);
   lcd.print("selamat pagi!!");
   delay(500);
-  lcd.setCursor(3, 2);
-  lcd.print("selamat malam...");
-  delay(500);
-  lcd.setCursor(3, 3);
-  lcd.print(">:3c");
+  lcd.setCursor(3, 1);
+  lcd.print("ah yuuko!...");
   delay(500);
   lcd.clear();
+  heap_caps_get_largest_free_block(0);
 }
