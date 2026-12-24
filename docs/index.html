@@ -346,29 +346,39 @@
 
                 <div class="bodyContents3Left">
                     <p id="bodyContents3LeftTxt">DISPLAY SOMETHING ON MY BAG</p>
-                    <p>Send an image and text here, and it will display on my ita-bag I wear to school IRL.</p>
-                    <p>Uhm, this part I have to setup a backend for first to convert images into an RGB565 binary, 
-                        then get my ESP32 to send an HTTP get request for the .bin file then flash it into memory 
-                        that then gets displayed onto my TFT LCD screen on my bag!</p>
-                    <p>soooo, this section is gonna be completed once I get to "Give Your Website a Pulse" and 
-                        setup a backend that handles the images sent in the website to be put into a filesystem, 
-                        then I'll convert the common image file formats into the raw .bin that my ESP32 can HTTP GET.</p>
-                    <p>It's gonna be like a livechat IRL thingy, or those strawpage things where you send a 
-                        drawing/image or message, but displayed IRL!! >:D</p>
-                    <p>(update: err, prolly not going to ginish by end of stardance, BUT I I WILL FINISH REGARDLESS!
-                        cuz project making is the whole point! I jus have this school competition I'm going to study for.)
+                    <p>AGH IT'S FINALLY DONE!!!</p>
+                    <p>Send an image and text here, and it will display on my ita-bag I wear to school IRL!</p>
+                    <p>I really procrastinated on getting this done! I was reading through the MDN docs to
+                        understand all of the web development stuff I needed to learn, yaknow HTTP and all that,
+                        but it was really comprehensive and I was like "ohh my i need to figure this out one by one"
+                        and I ended up putting off actually implementing the backend for MONTHS because I was like
+                        "argh what web framework would be the best," "how am I going to get my ESP32 to communicate,"
+                        "Wait how do you get an ESP32 to connect to the internet at all?" and it was rlyyy intimidating...
                     </p>
+                    <p>
+                        But it ended up being wayy easier than expected! (Uhm, mostly because I just got rid of being
+                        able to upload images...) and that meant I could just use the free version of Google Firebase
+                        which is something I've used before! And there's boilerplate code for connecting an ESP32 to
+                        wifi and making it do HTTP requests with REST API, which I got AI to make the boilerplate code
+                        and I modified it a bunch to suit my idea specifications! (which is likr, I think the ethical use of AI
+                        wherein you still learn because you have to understand what it wrote to modify it, which I had
+                        to do!)
+                    </p>
+                    <p>So yeah! there's a 200 character limit because the TFT display can only show so much, but that's
+                        more than enough characters!
+                    </p>
+                    <p>⸜(｡˃ ᵕ ˂ )⸝♡</p>
                 </div>
                 <div class="bodyContents3Right">
                      <form id="messageForm">
-                        <input
+                        <textarea
                             type="text"
                             class="prettyForm"
                             id="message"
                             placeholder="send me a note!"
                             maxlength="200"
                             required
-                        >
+                        ></textarea>
 
                         <button type="submit" class="formBtn">go ahead!</button>
                     </form>

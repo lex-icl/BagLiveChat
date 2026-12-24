@@ -40,7 +40,14 @@ html::-webkit-scrollbar {
     background-color: #ffcf2f;
     border-radius: 5px;
     border: none;
+    text-align: left;
+    padding: 15px;
+    resize: none;
+}
+
+.prettyForm:placeholder-shown {
     text-align: center;
+    padding-top: 24.5cqh;
 }
 
 .formBtn:hover {
