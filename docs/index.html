@@ -360,7 +360,19 @@
                     </p>
                 </div>
                 <div class="bodyContents3Right">
-                    <img src="media/straw1.png">
+                     <form id="messageForm">
+                        <input
+                            type="text"
+                            class="prettyForm"
+                            id="message"
+                            placeholder="send me a note!"
+                            maxlength="200"
+                            required
+                        >
+
+                        <button type="submit" class="formBtn">go ahead!</button>
+                    </form>
+                         <p id="status" class="statusTxt"></p>
                 </div>
 
         </div>
@@ -368,5 +380,7 @@
 
 
 <script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+
 </body>
 </html>

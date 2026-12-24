@@ -14,6 +14,39 @@ html::-webkit-scrollbar {
     display: none; 
 }
 
+.formBtn {
+    padding: 2ch 12.2ch;
+    font-size: 16px;
+    font-weight: 600;
+    background-color: #fec725;
+    border-radius: 5px;
+    cursor: pointer;
+    border: none;
+    margin-top: 2ch;
+}
+
+.statusTxt {
+    margin-top: 0;
+    padding-top: 1.3cqh;
+    font-weight: 900;
+    font-size: x-small;
+}
+
+.prettyForm {
+    font-size: 11px;
+    font-weight: 900;
+    width: 100%;
+    height: 49cqh;
+    background-color: #ffcf2f;
+    border-radius: 5px;
+    border: none;
+    text-align: center;
+}
+
+.formBtn:hover {
+  background-color: #ffd75f;
+}
+
 body {
     background-color: #ffac27;
     background-image: url("media/CITY.png");
@@ -62,7 +95,12 @@ body::before {
 }
 
 .bodyContents3Right {
-    margin: 10vh;
+    margin-top: 10vh;
+    margin-bottom: 10vh;
+    margin-right: 11vh;
+    background-color: #ffac27;
+    border-radius: 10px;
+    padding: 4vh;
 }
 
 .bodyContents3Right img {
