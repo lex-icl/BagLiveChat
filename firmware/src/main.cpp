@@ -3,8 +3,30 @@
 #include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include <time.h>
+#include <Arduino.h>
+#include <algorithm>
+#include <cstring>
 #include "secrets.h"
 #include "certificates.h"
+
+constexpr int MAX_MESSAGES = 20;
+constexpr int MAX_TEXT_LENGTH = 200;
+
+unsigned long pollingInterval = 5000;
+unsigned long lastPoll = 0;
+
+bool pollingEnabled = true;
+
+int selectedMessage = 0;
+
+struct Message {
+    char id[21];
+    char text[MAX_TEXT_LENGTH + 1];
+    uint64_t createdAt;
+};
+
+Message messages[MAX_MESSAGES] = {};
+int messageCount = 0;
 
 const char* ssid = WIFI_SSID;
 const char* password = WIFI_PASSWORD;
@@ -102,6 +124,101 @@ bool signInDevice() {
     return true;
 }
 
+bool isValidMessage(const char* text, size_t length) {
+    if (text == nullptr) {
+        return false;
+    }
+
+    if (length == 0 || length > MAX_TEXT_LENGTH) {
+        return false;
+    }
+
+    bool hasNonSpace = false;
+
+    for (size_t i = 0; i < length; i++) {
+        unsigned char c = text[i];
+
+        if (c < 32 || c > 126) {
+            return false;
+        }
+
+        if (c != ' ') {
+            hasNonSpace = true;
+        }
+    }
+
+    return hasNonSpace;
+}
+
+bool updateMessages(const JsonDocument& doc) {
+    static Message incoming[MAX_MESSAGES];
+    int incomingCount = 0;
+
+    if (!doc.isNull() && !doc.is<JsonObjectConst>()) {
+        return false;
+    }
+
+    for (JsonPairConst entry : doc.as<JsonObjectConst>()) {
+        if (incomingCount >= MAX_MESSAGES) {
+            break;
+        }
+
+        const char* id = entry.key().c_str();
+
+        JsonString textValue =
+            entry.value()["text"].as<JsonString>();
+
+        const char* text = textValue.c_str();
+        size_t textLength = textValue.size();
+
+        if (!id || strlen(id) != 20) {
+            continue;
+        }
+
+        if (!isValidMessage(text, textLength)) {
+            continue;
+        }
+
+        if (!entry.value()["createdAt"].is<uint64_t>()) {
+            continue;
+        }
+
+        Message& message = incoming[incomingCount];
+
+        memcpy(message.id, id, 21);
+
+        memcpy(message.text, text, textLength);
+        message.text[textLength] = '\0';
+
+        message.createdAt =
+            entry.value()["createdAt"].as<uint64_t>();
+
+        incomingCount++;
+    }
+
+    std::sort(
+        incoming,
+        incoming + incomingCount,
+        [](const Message& a, const Message& b) {
+            if (a.createdAt == b.createdAt) {
+                return strcmp(a.id, b.id) > 0;
+            }
+
+            return a.createdAt > b.createdAt;
+        }
+    );
+
+    memcpy(
+        messages,
+        incoming,
+        incomingCount * sizeof(Message)
+    );
+
+    messageCount = incomingCount;
+
+    return true;
+}
+
 void fetchMessage() {
     WiFiClientSecure client;
     client.setCACert(ROOT_CA);
@@ -118,6 +235,9 @@ void fetchMessage() {
     }
 
     int httpCode = http.GET();
+    if (httpCode == 401) {
+        idToken = "";
+    }
 
     Serial.print("HTTP status: ");
     Serial.println(httpCode);
@@ -129,20 +249,43 @@ void fetchMessage() {
         DeserializationError error = deserializeJson(doc, payload);
 
         if (!error) {
-            for (JsonPair entry : doc.as<JsonObject>()) {
-                const char* text = entry.value()["text"];
-
-                if (text != nullptr) {
-                    Serial.print("Message: ");
-                    Serial.println(text);
-                }
+            if (updateMessages(doc)) {
+                Serial.println("Message collection updated!");
+            } else {
+                Serial.println("Invalid message collection!");
             }
         } else {
-            Serial.println("JSON parsing failed");
+            Serial.print("JSON parsing failed: ");
+            Serial.println(error.c_str());
         }
     }
 
     http.end();
+}
+
+const Message* getMessage(int index) {
+    if (index < 0 || index >= messageCount) {
+        return nullptr;
+    }
+
+    return &messages[index];
+}
+
+void printMessages() {
+    Serial.println("\n===== MESSAGE HISTORY =====");
+
+    Serial.print("Stored messages: ");
+    Serial.println(messageCount);
+
+    for (int i = 0; i < messageCount; i++) {
+        Serial.print("[");
+        Serial.print(i);
+        Serial.print("] ");
+
+        Serial.println(messages[i].text);
+    }
+
+    Serial.println("===========================\n");
 }
 
 bool refreshIdToken() {
@@ -257,13 +400,26 @@ void setup() {
 
 }
 
-struct Message {
-    char id[21];
-    char text[201];
-    uint64_t createdAt;
-};
+void olderMessage() {
+    if (selectedMessage + 1 < messageCount) {
+        selectedMessage++;
+    }
+}
 
-Message messages[20];
+void newerMessage() {
+    if (selectedMessage > 0) {
+        selectedMessage--;
+    }
+}
+
+void togglePolling() {
+    pollingEnabled = !pollingEnabled;
+
+    if (pollingEnabled) {
+        selectedMessage = 0;
+        lastPoll = millis() - pollingInterval;
+    }
+}
 
 void loop() {
     if (WiFi.status() != WL_CONNECTED) {
@@ -286,7 +442,14 @@ void loop() {
         }
     }
 
-    fetchMessage();
+    unsigned long now = millis();
 
-    delay(5000);
+    if (pollingEnabled &&
+        now - lastPoll >= pollingInterval) {
+
+        lastPoll = now;
+
+        fetchMessage();
+        printMessages();
+    }
 }
