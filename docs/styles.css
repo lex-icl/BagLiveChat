@@ -19,10 +19,17 @@ html::-webkit-scrollbar {
     font-size: 16px;
     font-weight: 600;
     background-color: #fec725;
+    color: #000000;
     border-radius: 5px;
     cursor: pointer;
     border: none;
     margin-top: 2ch;
+}
+
+#validationStatus {
+    font-size: x-small;
+    position: absolute;
+    transform: translateY(-4.77ch);
 }
 
 .statusTxt {

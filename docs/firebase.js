@@ -32,7 +32,7 @@
             .getElementById("message")
             .value.trim();
 
-        if (!text || text.length > 200) {
+        if (!isValidMessage(messageInput.value)) {
             status.textContent = "invalid frickin message, bub.";
             return;
         }
@@ -50,6 +50,7 @@
 
             status.textContent = "sent! thamk u!";
             form.reset();
+            validateInput();
 
         } catch (error) {
             status.textContent = error.message;

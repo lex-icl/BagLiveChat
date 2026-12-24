@@ -19,3 +19,36 @@ bgMusicBtn.addEventListener('click', () => {
     bgMusicImg.src = musicOff;
   }
 })
+
+const messageInput = document.getElementById("message");
+const validationStatus = document.getElementById("validationStatus");
+const submitBtn = document.getElementById("submitBtn");
+
+function isValidMessage(text) {
+    return (
+        text.trim().length > 0 &&
+        text.length <= 200 &&
+        !/[^\x20-\x7E]/.test(text)
+    );
+}
+
+function validateInput() {
+    const text = messageInput.value;
+
+    if (text.length === 0) {
+        validationStatus.textContent = "";
+        submitBtn.disabled = true;
+    } else if (isValidMessage(text)) {
+        validationStatus.textContent = "valid message!";
+        validationStatus.style.color = "green";
+        submitBtn.disabled = false;
+    } else {
+        validationStatus.textContent = "hey, ASCII only! 1-200 characters.";
+        validationStatus.style.color = "red";
+        submitBtn.disabled = true;
+    }
+}
+
+messageInput.addEventListener("input", validateInput);
+
+validateInput();
