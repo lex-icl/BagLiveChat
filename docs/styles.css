@@ -317,3 +317,243 @@ body::before {
     border-color: #000;
 }
 
+
+
+
+
+/* aggjasdgaf yo I didn't wanna have to fix the mobile version myself so I just got ai to fix it (with my own minor modifications)
+
+
+/* =========================================
+   MOBILE RESPONSIVE LAYOUT
+   ========================================= */
+
+@media screen and (max-width: 768px) {
+
+    /* Prevent horizontal overflow */
+    html, body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        background-size: auto 50%;
+        background-position: center top;
+    }
+
+    /* HEADER */
+    .header {
+        width: 100%;
+        height: auto;
+        padding: 20px 12px 0;
+        margin: 0;
+    }
+
+    #headerContents {
+        width: 100%;
+        gap: 8px;
+    }
+
+    #headerLeft,
+    #headerRight {
+        width: clamp(48px, 15vw, 65px);
+        height: 55px;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    #headerCenter {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+        height: 55px;
+        padding: 5px;
+        font-size: 12px;
+    }
+
+    #pfpImg {
+        width: 38px;
+        height: 38px;
+        margin-right: 5px;
+        flex-shrink: 0;
+    }
+
+    #githubImg {
+        width: 30px;
+        height: 30px;
+    }
+
+    #headerRight img {
+        width: 35px;
+        height: 35px;
+    }
+
+    /* MUSIC BUTTON */
+    #musicBtn {
+        width: 52px;
+        height: 52px;
+        bottom: 15px;
+        right: 12px;
+        margin: 0;
+        z-index: 10;
+    }
+
+    #musicBtn img {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* INTRODUCTION */
+    #bodyContents1 {
+        width: auto;
+        margin: 0;
+        padding: 55px 20px 35px;
+    }
+
+    #ghcImg {
+        width: 115px;
+        height: 115px;
+        margin: 0 12px 8px 0;
+    }
+
+    #introTxt1 {
+        font-size: clamp(24px, 7vw, 36px);
+    }
+
+    #introTxt,
+    #introTxt2 {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    /* INTERESTS SECTION */
+    #bodyContents2 {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 20px 16px;
+        gap: 20px;
+    }
+
+    #bodyContents2Left {
+        width: 100%;
+        height: auto;
+        max-height: 65vh;
+        margin: 0;
+        overflow-y: auto;
+    }
+
+    #bodyContents2Left p {
+        margin-left: 0;
+        margin-top: 0;
+        line-height: 1.6;
+    }
+
+    #bodyContents2Left h1 {
+        font-size: 24px;
+    }
+
+    #bodyContents2Left h3 {
+        font-size: 19px;
+    }
+
+    /* IMAGE GRID */
+    .gridLinks {
+        width: 100%;
+        margin: 0;
+        padding: 10px 0 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto;
+        gap: 10px;
+    }
+
+    .gridLinks img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+    }
+
+    /* ITA BAG SECTION */
+    .bodyContents3 {
+        height: auto;
+        min-height: 90vh;
+        flex-direction: column;
+        gap: 18px;
+        padding: 25px 16px;
+        background-size: cover;
+        background-position: center;
+    }
+
+    .bodyContents3Left,
+    .bodyContents3Right {
+        width: 100%;
+        margin: 0;
+        padding: 22px;
+        border-radius: 10px;
+    }
+
+    .bodyContents3Left p {
+        line-height: 1.6;
+    }
+
+    #bodyContents3LeftTxt {
+        font-size: 22px;
+    }
+
+    /* MESSAGE FORM */
+    .prettyForm {
+        width: 100%;
+        height: 220px;
+        font-size: 14px;
+        padding: 15px;
+    }
+
+    .prettyForm:placeholder-shown {
+        text-align: center;
+        padding-top: 100px;
+    }
+
+    .formBtn {
+        width: 100%;
+        padding: 16px;
+        font-size: 15px;
+        margin-top: 15px;
+    }
+
+    #validationStatus {
+        font-size: 11px;
+        transform: translateY(-27px);
+    }
+
+    .statusTxt {
+        font-size: 11px;
+        padding-top: 8px;
+    }
+}
+
+/* SMALLER PHONES */
+@media screen and (max-width: 380px) {
+
+    #headerCenter {
+        font-size: 10px;
+    }
+
+    #pfpImg {
+        width: 30px;
+        height: 30px;
+    }
+
+    #bodyContents1 {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .gridLinks {
+        gap: 6px;
+    }
+
+    .bodyContents3Left,
+    .bodyContents3Right {
+        padding: 16px;
+    }
+}
