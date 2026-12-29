@@ -260,3 +260,318 @@ body {
     align-self: center;
     margin-bottom: 27vh;
 }
+
+    /* nano mitte mitte, I didn't hav to do all this CSS (frick CSS....!)
+
+/* ===================================
+   mobilie responsinevnsess i thijnk,,
+   =================================== */
+
+@media screen and (max-width: 768px) {
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        width: 100%;
+        margin: 0;
+        overflow-x: hidden;
+    }
+
+    body {
+        background-color: #fec725;
+    }
+
+    /* Navigation buttons */
+
+    #backBtn {
+        width: 48px;
+        height: 48px;
+        top: 8px;
+        left: 8px;
+        margin: 0;
+        z-index: 100;
+        border-width: 3px;
+    }
+
+    #backBtn img {
+        width: 34px;
+        height: 34px;
+    }
+
+    #musicBtn {
+        width: 48px;
+        height: 48px;
+        top: 8px;
+        right: 8px;
+        margin: 0;
+        border-width: 3px;
+        z-index: 100;
+    }
+
+    #musicImg {
+        width: 34px;
+        height: 34px;
+    }
+
+    .bodyContents1 {
+        width: 100%;
+        height: auto;
+        min-height: 75vh;
+
+        margin: 0;
+        padding: 10px 15px 40px;
+
+        font-size: clamp(30px, 8vw, 50px);
+        text-align: center;
+    }
+
+    .bodyContents1 img {
+        width: min(45%, 320px);
+        height: auto;
+        max-height: 40vh;
+        object-fit: contain;
+        border-width: 8px;
+    }
+
+    .bodyContents2 {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        margin: 0;
+        padding: 20px 12px 50px;
+        gap: 35px;
+    }
+
+    #paragraph {
+        display: block;
+        width: 100%;
+        font-size: 0.95rem;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    #spanEmphasis {
+        color: red;
+        font-weight: bold;
+    }
+
+    img {
+        max-width: 100%;
+    }
+
+    #block1,
+    #block3,
+    #block4,
+    #block5,
+    #block6 {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        gap: 20px;
+    }
+
+    #body1 {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        margin: 0;
+        padding: 15px;
+
+        gap: 25px;
+    }
+
+    #title {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        height: auto;
+
+        margin: 0;
+        padding: 15px;
+
+        border-radius: 10px;
+    }
+
+    #titleTxt {
+        font-size: clamp(28px, 8vw, 42px);
+        text-align: center;
+
+        margin: 10px 0 15px;
+    }
+
+    #title img {
+        width: 100%;
+        max-width: 350px;
+        height: auto;
+        max-height: 400px;
+
+        padding: 8px;
+        object-fit: contain;
+    }
+
+    #block2 {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        height: auto;
+        min-height: 0;
+
+        margin: 0;
+        padding: 20px 15px 30px;
+        gap: 15px;
+
+        align-self: auto;
+        border-radius: 10px;
+    }
+
+    #block2Txt {
+        font-size: clamp(25px, 7vw, 38px);
+        text-align: center;
+
+        margin: 10px 0 20px;
+    }
+
+    #block2Body1 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        width: 100%;
+        gap: 20px;
+    }
+
+    #block2Body1 p {
+        width: 100%;
+        font-size: 0.95rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    #block2Body1 img {
+        width: 100%;
+        height: auto;
+
+        margin: 10px 0;
+        border-radius: 10px;
+    }
+
+    #block2 img {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+    }
+
+    #block3 img {
+        width: 100%;
+        max-width: 320px;
+        height: auto;
+
+        margin: 10px auto;
+    }
+
+    #block4Body1 {
+        width: 100%;
+        margin: 0;
+        padding: 15px;
+    }
+
+    #block5 {
+        align-items: stretch;
+        margin: 0;
+        padding: 15px;
+        gap: 20px;
+    }
+
+    #smolTitle {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        width: 100%;
+        height: auto;
+
+        margin: 0;
+        padding: 10px;
+    }
+
+    #smolTitleTxt {
+        font-size: 28px;
+        text-align: center;
+
+        margin: 10px 0;
+    }
+
+    #smolTitle img {
+        width: 100%;
+        max-width: 320px;
+        height: auto;
+
+        padding: 8px;
+        object-fit: contain;
+    }
+
+    #block5 p {
+        height: auto;
+        line-height: 1.7;
+    }
+
+    #block6 {
+        margin: 0;
+        padding: 15px;
+    }
+
+    #block6txt {
+        width: 100%;
+        margin: 0;
+    }
+
+    .end {
+        display: flex;
+        justify-content: center;
+        align-self: auto;
+
+        width: 100%;
+        margin: 20px 0 50px;
+        padding-top: 100ch;
+    }
+
+    .end img {
+        width: min(25vw, 350px);
+        height: auto;
+    }
+
+}
+
+@media screen and (max-width: 380px) {
+
+    .bodyContents2 {
+        padding: 15px 8px 40px;
+    }
+
+    #body1,
+    #block5,
+    #block6 {
+        padding: 8px;
+    }
+
+    #paragraph {
+        font-size: 0.88rem;
+    }
+
+    #titleTxt {
+        font-size: 27px;
+    }
+
+}

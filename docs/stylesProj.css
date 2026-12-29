@@ -131,3 +131,137 @@ a {
     height: 7vh;
     border-radius: 100%;
 }
+
+
+
+
+/* THE LAYOUT BREAKS ON MOBILE BRUH, I aint doin allat CSS (i rlyy donr likr doing css...)
+ soooo this is good use case of ai to do the boring stuff! like boilerplate code...*/
+
+ 
+/* ================================
+   MOBILE RESPONSIVENESS
+   ================================ */
+
+@media screen and (max-width: 768px) {
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        overflow-x: hidden;
+    }
+
+    .bodyContents1 {
+        width: 100%;
+        min-height: 65vh;
+        height: auto;
+        margin: 0;
+        padding: 20px 20px 40px;
+
+        font-size: clamp(2.5rem, 9vw, 4rem);
+        text-align: center;
+    }
+
+    .bodyContents2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+
+        gap: 30px;
+        margin: 30px 16px;
+        padding-bottom: 30px;
+    }
+
+    #proj {
+        width: 100%;
+        min-width: 0;
+        height: auto !important; /* idek there was '!important' syntax */
+
+        padding: 20px 22px 30px;
+        border-radius: 12px;
+    }
+
+    #projTitle {
+        margin-top: 15px;
+        margin-bottom: 20px;
+        font-size: 1.3rem;
+        text-align: center;
+    }
+
+    #projDesc {
+        width: 100%;
+        margin: 20px 0 0;
+        padding: 12px;
+        line-height: 1.6;
+        font-size: 0.95rem;
+        overflow-wrap: break-word;
+    }
+
+    .bodyContents2 img {
+        width: min(65vw, 220px);
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+
+    /* Back button */
+    #backBtn {
+        width: 52px;
+        height: 52px;
+        margin: 10px;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        border-width: 3px;
+    }
+
+    #backBtn img {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* Music button */
+    #musicBtn {
+        width: 52px;
+        height: 52px;
+        margin: 10px;
+        top: 0;
+        right: 0;
+        z-index: 100;
+        border-width: 3px;
+    }
+
+    #musicImg {
+        width: 38px;
+        height: 38px;
+    }
+
+    .bodyContents2 div:hover {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+@media screen and (max-width: 380px) {
+
+    .bodyContents1 {
+        font-size: 2.4rem;
+    }
+
+    .bodyContents2 {
+        margin: 20px 10px;
+        gap: 20px;
+    }
+
+    #proj {
+        padding: 15px;
+    }
+
+    #projDesc {
+        font-size: 0.88rem;
+    }
+}

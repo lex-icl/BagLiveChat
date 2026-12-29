@@ -7,9 +7,16 @@
 #include <time.h>
 #include <algorithm>
 #include <cstring>
+#include <string>
 #include "secrets.h"
 #include "certificates.h"
 #include "shinonomeNano.h"
+
+int startupLineHeight;
+int startX = 95;
+int startY = 10;
+void updateTFTsetupLine(int line, const char* newText, int startOfX);
+void drawHeader();
 
 class LGFX : public lgfx::LGFX_Device {
   lgfx::Panel_ILI9341 _panel_instance;
@@ -262,6 +269,12 @@ bool updateMessages(const JsonDocument& doc) {
 
     messageCount = incomingCount;
 
+    if (messageCount == 0) {
+        selectedMessage = 0;
+    } else if (selectedMessage >= messageCount) {
+        selectedMessage = messageCount - 1;
+    }
+
     return true;
 }
 
@@ -317,7 +330,7 @@ const Message* getMessage(int index) {
     return &messages[index];
 }
 
-void printMessages() {
+void printSerialMessages() {
     Serial.println("\n===== MESSAGE HISTORY =====");
 
     Serial.print("Stored messages: ");
@@ -333,8 +346,11 @@ void printMessages() {
 
     Serial.println("===========================\n");
 
-    updateTFTsetupLine(3, "Message created at: ", startX);
-    updateTFTsetupLine(3, "Message created at:", startX + lcd.textWidth("Message created at: "));
+}
+
+void printMessages(){
+    if (messageCount > 0)
+    updateTFTsetupLine(8, messages[selectedMessage].text, 10); // heh, one liner no brackets #kewlsies #epix
 }
 
 bool refreshIdToken() {
@@ -424,21 +440,6 @@ bool tokenNeedsRenewal() {
     return elapsed >= tokenLifetimeMs - 180000UL;
 }
 
-int startupLineHeight;
-int startX = 95;
-int startY = 10;
-
-void setupTFT(){
-    lcd.init();
-    lcd.setRotation(0);
-    lcd.setBrightness(150);
-    lcd.setColorDepth(24);
-    lcd.fillScreen(TFT_BLACK);
-    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
-    drawHeader();
-    wifiStatusHeader();
-}
-
 void updateTFTsetupLine(int line, const char* newText, int startOfX) {
     int y = startY + startupLineHeight * line;
     
@@ -471,34 +472,77 @@ void wifiStatusHeader(){
     }
 }
 
-char* selectedMessageDate() {
-    char* date;
-    messages[selectedMessage].createdAt;
-    // then do some logic here
-    return date;
-}
+std::string selectedMessageDate() {
 
-char* isPollingEnabled() {
-    if (pollingEnabled)
-        return "True";
-    else
-        return "False";
+    if (messageCount == 0)
+        return "No messages yet"; // hehe look im cool cuz there's no brackets for one liners, heh.,,,, (._.)...
+
+    if (selectedMessage < 0 || selectedMessage >= messageCount)
+        return "Invalid selection"; // and this one too! I guess....
+
+    time_t timestamp = messages[selectedMessage].createdAt / 1000ULL;
+
+    struct tm timeinfo;
+
+    if (localtime_r(&timestamp, &timeinfo) == nullptr) {
+        return "Date unavailable";
+    }
+                            // I realllyyy gotta finish cs50 and do Modern C chapters.... and cpp too ig...
+    char date[32];
+
+    strftime(
+        date,
+        sizeof(date),
+        "%Y/%m/%d %H%MH",
+        &timeinfo
+    );
+
+    return std::string(date);
 }
 
 void currentStatusHeader(){
-    std::string msgIndex = "Message %c/20", messages[selectedMessage].id;
-    std::string pollInterval = "Polling Interval: %d", pollingInterval;
-    std::string statusHeaderString1 = msgIndex + " | " + pollInterval;
-    const char* statusHeader1 = statusHeaderString1.c_str();
+        std::string statusHeaderString2;
+        std::string statusHeaderString1;
 
-    std::string msgDate = "%s", selectedMessageDate();
-    std::string pollingState = "Polling?: %s", pollingEnabled();
-    std::string statusHeaderString2 = msgIndex + " | " + pollInterval;
-    const char* statusHeader2 = statusHeaderString2.c_str();
+    if (messageCount > 0){
+        std::string msgIndex = "Message " + std::to_string(selectedMessage + 1) + "/20";
+        std::string pollInterval = "";
+        std::string msgDate;
+        std::string pollingState;
+
+        if (!(pollingInterval % 1000 == 0))
+            pollInterval = "Polling Interval: " + std::to_string(pollingInterval) + "ms"; // cpp seems like it'd be easier cuz if I had to concatenate strings in C, ohh myy that'd be annoyign! but would be a fun exercise though!
+        else
+            pollInterval = "Polling Interval: " + std::to_string(pollingInterval/1000) + "s";
+
+            // oki the one liner without any brackets here does look a bit weird and hard to parse... im keeping it :P
+
+        statusHeaderString1 = msgIndex + " | " + pollInterval;
+
+        msgDate = selectedMessageDate();
+        pollingState = pollingEnabled ? "Active" : "Paused"; // this makes me wanna learn cpp a bit, i like the syntax, all I've known is C from cs50 brueh
+        statusHeaderString2 = msgDate + " | " + pollingState;
+    } else {
+        statusHeaderString2 = "  No messages";
+        statusHeaderString1 = " available yet";    
+    }
     
-    lcd.setTextSize(1.2);
-    updateTFTsetupLine(2, statusHeader1, startX);
-    updateTFTsetupLine(2, statusHeader2, startX);
+    lcd.setTextSize(1.1);
+    const char* statusHeader1 = statusHeaderString1.c_str();
+    const char* statusHeader2 = statusHeaderString2.c_str();
+    updateTFTsetupLine(4, statusHeader1, startX);
+    updateTFTsetupLine(5, statusHeader2, startX);
+}
+
+void setupTFT(){
+    lcd.init();
+    lcd.setRotation(0);
+    lcd.setBrightness(150);
+    lcd.setColorDepth(24);
+    lcd.fillScreen(TFT_BLACK);
+    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+    drawHeader();
+    wifiStatusHeader();
 }
 
 void setup() {
@@ -603,6 +647,8 @@ void loop() {
         lastPoll = now;
 
         fetchMessage();
+        printSerialMessages(); // serial monitor output!
         printMessages();
+        currentStatusHeader();
     }
 }
