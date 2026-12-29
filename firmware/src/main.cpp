@@ -77,7 +77,11 @@ const char* firebaseURL =
     "/messages.json?orderBy=%22createdAt%22&limitToLast=20";
 
 bool syncClock() {
-    configTime(0, 0, "pool.ntp.org", "time.google.com");
+    configTzTime(
+        "PHT-8",
+        "pool.ntp.org",
+        "time.google.com"
+    );
 
     struct tm timeinfo;
 
@@ -86,7 +90,8 @@ bool syncClock() {
         return false;
     }
 
-    Serial.println(&timeinfo, "%Y-%m-%d %H:%M:%S UTC");
+    Serial.println(&timeinfo, "%Y/%m/%d %H:%M:%S PHT");
+
     return true;
 }
 
@@ -399,6 +404,8 @@ bool refreshIdToken() {
     tokenLifetimeMs = lifetime * 1000UL;
 
     Serial.println("Token renewed successfully!");
+    updateTFTsetupLine(1, "Auth token", startX);
+    updateTFTsetupLine(2, "renewed! :D", startX);
 
     return true;
 }
@@ -428,16 +435,32 @@ void setupTFT(){
     lcd.setColorDepth(24);
     lcd.fillScreen(TFT_BLACK);
     lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+    drawHeader();
+    wifiStatusHeader();
+}
 
+void updateTFTsetupLine(int line, const char* newText, int startOfX) {
+    int y = startY + startupLineHeight * line;
+    
+    lcd.fillRect(startOfX, y, lcd.width() - startOfX, lcd.fontHeight(), TFT_BLACK);
+    lcd.drawString(newText, startOfX, y);
+}
+
+void drawHeader(){
     lcd.setTextSize(1.4);
     startupLineHeight = lcd.fontHeight();
-    int startX = 95;
-    int startY = 10;
+
     lcd.drawString("================", startX, startY);
-    lcd.drawString("   holup it's",  startX, startY + startupLineHeight);
-    lcd.drawString("   starting...",     startX, startY + startupLineHeight * 2);
+    updateTFTsetupLine(1, "", startX);
+    updateTFTsetupLine(2, "", startX);
     lcd.drawString("================", startX, startY + startupLineHeight * 3);
 
+    lcd.setClipRect(10, 10, 75, 75);
+    lcd.drawJpg(nanoJPG, sizeof(nanoJPG), 10, 10);
+    lcd.clearClipRect();
+}
+
+void wifiStatusHeader(){
     if (WiFi.status() == WL_CONNECTED){
         updateTFTsetupLine(1, "   Wifi is", startX);
         updateTFTsetupLine(2, "   Connected!", startX);
@@ -446,22 +469,39 @@ void setupTFT(){
         updateTFTsetupLine(1, "   Wifi is", startX);
         updateTFTsetupLine(2, "NOT Connected!", startX);
     }
-
-    lcd.setClipRect(10, 10, 75, 75);
-    lcd.drawJpg(nanoJPG, sizeof(nanoJPG), 10, 10);
-    lcd.clearClipRect();
 }
 
-void updateTFTsetupLine(int line, const char* newText, int startOfX) {
-    int y = startY + startupLineHeight * line;
+char* selectedMessageDate() {
+    char* date;
+    messages[selectedMessage].createdAt;
+    // then do some logic here
+    return date;
+}
+
+char* isPollingEnabled() {
+    if (pollingEnabled)
+        return "True";
+    else
+        return "False";
+}
+
+void currentStatusHeader(){
+    std::string msgIndex = "Message %c/20", messages[selectedMessage].id;
+    std::string pollInterval = "Polling Interval: %d", pollingInterval;
+    std::string statusHeaderString1 = msgIndex + " | " + pollInterval;
+    const char* statusHeader1 = statusHeaderString1.c_str();
+
+    std::string msgDate = "%s", selectedMessageDate();
+    std::string pollingState = "Polling?: %s", pollingEnabled();
+    std::string statusHeaderString2 = msgIndex + " | " + pollInterval;
+    const char* statusHeader2 = statusHeaderString2.c_str();
     
-    lcd.fillRect(startOfX, y, lcd.width() - startOfX, lcd.fontHeight(), TFT_BLACK);
-    lcd.drawString(newText, startX, y);
+    lcd.setTextSize(1.2);
+    updateTFTsetupLine(2, statusHeader1, startX);
+    updateTFTsetupLine(2, statusHeader2, startX);
 }
 
 void setup() {
-
-    setupTFT();
 
     Serial.begin(115200);
 
@@ -469,6 +509,7 @@ void setup() {
     WiFi.begin(ssid, password);
 
     Serial.print("Connecting to WiFi");
+    setupTFT();
     updateTFTsetupLine(1, "  Trying to", startX);
     updateTFTsetupLine(2, "  connect", startX);
     int dotStart = startX + lcd.textWidth("  connect");
