@@ -393,7 +393,7 @@ body::before {
         width: 52px;
         height: 52px;
         bottom: 15px;
-        right: 12px;
+        left: 12px;
         margin: 0;
         z-index: 10;
     }
@@ -493,11 +493,12 @@ body::before {
     }
 
     .bodyContents3Left p {
-        line-height: 1.6;
+        line-height: 1.2;
+        font-size: 10px;
     }
 
     #bodyContents3LeftTxt {
-        font-size: 22px;
+        font-size: 20px;
     }
 
     /* MESSAGE FORM */

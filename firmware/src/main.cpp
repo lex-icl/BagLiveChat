@@ -1,13 +1,54 @@
+#include <LovyanGFX.hpp>
+#include <Arduino.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include <time.h>
-#include <Arduino.h>
 #include <algorithm>
 #include <cstring>
 #include "secrets.h"
 #include "certificates.h"
+#include "shinonomeNano.h"
+
+class LGFX : public lgfx::LGFX_Device {
+  lgfx::Panel_ILI9341 _panel_instance;
+  lgfx::Bus_SPI       _bus_instance;
+
+public:
+  LGFX(void) {
+    {
+      auto cfg = _bus_instance.config();
+      cfg.spi_host   = SPI2_HOST; 
+      cfg.spi_mode   = 0;
+      cfg.freq_write = 40000000;  
+      cfg.freq_read  = 16000000;
+      cfg.pin_sclk   = 18;        
+      cfg.pin_mosi   = 23;        
+      cfg.pin_miso   = -1;        
+      cfg.pin_dc     = 2;         
+      _bus_instance.config(cfg);
+      _panel_instance.setBus(&_bus_instance);
+    }
+
+    { 
+      auto cfg = _panel_instance.config();
+      cfg.pin_cs       = 15;      
+      cfg.pin_rst      = 4;       
+      cfg.pin_busy     = -1;
+      cfg.panel_width  = 240;
+      cfg.panel_height = 320;
+      cfg.readable     = true;
+      cfg.invert       = false;
+      cfg.rgb_order    = false;
+      _panel_instance.config(cfg);
+    }
+
+    setPanel(&_panel_instance);
+  }
+};
+
+static LGFX lcd;
 
 constexpr int MAX_MESSAGES = 20;
 constexpr int MAX_TEXT_LENGTH = 200;
@@ -373,21 +414,74 @@ bool tokenNeedsRenewal() {
     return elapsed >= tokenLifetimeMs - 180000UL;
 }
 
+int startupLineHeight;
+int startX = 95;
+int startY = 10;
+
+void setupTFT(){
+    lcd.init();
+    lcd.setRotation(0);
+    lcd.setBrightness(150);
+    lcd.setColorDepth(24);
+    lcd.fillScreen(TFT_BLACK);
+    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+
+    lcd.setTextSize(1.4);
+    startupLineHeight = lcd.fontHeight();
+    int startX = 95;
+    int startY = 10;
+    lcd.drawString("================", startX, startY);
+    lcd.drawString("   holup it's",  startX, startY + startupLineHeight);
+    lcd.drawString("   starting...",     startX, startY + startupLineHeight * 2);
+    lcd.drawString("================", startX, startY + startupLineHeight * 3);
+
+    lcd.setClipRect(10, 10, 75, 75);
+    lcd.drawJpg(nanoJPG, sizeof(nanoJPG), 10, 10);
+    lcd.clearClipRect();
+}
+
+void updateTFTsetupLine(int line, const char* newText) {
+    int y = startY + startupLineHeight * line;
+    
+    lcd.fillRect(startX, y, lcd.width() - startX, lcd.fontHeight(), TFT_BLACK);
+    lcd.drawString(newText, startX, y);
+}
+
 void setup() {
+
+    setupTFT();
+
     Serial.begin(115200);
 
     WiFi.setAutoReconnect(true);
     WiFi.begin(ssid, password);
 
     Serial.print("Connecting to WiFi");
-
+    lcd.drawString("   Trying to",  startX, startY + startupLineHeight);
+    lcd.drawString("   Connect",  startX, startY + startupLineHeight);
+    int dotStart = startX + lcd.textWidth("   Connect");
+    int dots = 0;
+    
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
         Serial.print(".");
+
+        if (dots < 4)
+        {
+            updateTFTsetupLine(2, ".");
+            dots++;
+        }
+        else
+        {
+            updateTFTsetupLine(2, "");
+            dots = 0;
+        }
+
     }
 
     Serial.println("\nWiFi connected!");
-    Serial.println(WiFi.localIP());
+    updateTFTsetupLine(1, "   Wifi is");
+    updateTFTsetupLine(2, "   Connected!");
     
     while (!syncClock()) {
     delay(5000);
@@ -395,6 +489,8 @@ void setup() {
 
     while (!signInDevice()) {
     Serial.println("Retrying authentication...");
+    updateTFTsetupLine(1, "Retrying");
+    updateTFTsetupLine(2, "auth...");
     delay(5000);
     }
 
@@ -424,18 +520,26 @@ void togglePolling() {
 void loop() {
     if (WiFi.status() != WL_CONNECTED) {
         Serial.println("yo WiFi's disconnected. Waiting...");
+        updateTFTsetupLine(1, "  wifi's gone!");
+        updateTFTsetupLine(2, "   waiting...");
         delay(5000);
         return;
     }
 
     if (tokenNeedsRenewal()) {
         Serial.println("hold on im renewing thr authentication token real quick...");
+        updateTFTsetupLine(1, "renewing the");
+        updateTFTsetupLine(2, "auth token...");
 
         if (!refreshIdToken()) {
             Serial.println("Grr refresh failed. agh, signing in again...");
+            updateTFTsetupLine(1, "refresh failed!");
+            updateTFTsetupLine(2, "trying again...");
 
             if (!signInDevice()) {
                 Serial.println("Authentication frickin failed.");
+                updateTFTsetupLine(1, "auth frickin");
+                updateTFTsetupLine(2, "failed! D:");
                 delay(10000);
                 return;
             }
