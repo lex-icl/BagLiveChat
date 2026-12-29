@@ -22,7 +22,7 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
 
-    const form = document.getElementById("messageForm");
+    const form = document.getElementById("msg");
     const status = document.getElementById("status");
 
     form.addEventListener("submit", async (event) => {
