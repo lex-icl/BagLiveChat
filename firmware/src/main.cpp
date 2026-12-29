@@ -191,11 +191,11 @@ bool isValidMessage(const char* text, size_t length) {
     for (size_t i = 0; i < length; i++) {
         unsigned char c = text[i];
 
-        if (c < 32 || c > 126) {
+        if ((c < 32 && c != '\n' && c != '\r') || c > 126) {
             return false;
         }
 
-        if (c != ' ') {
+        if (c != ' ' && c != '\n' && c != '\r') {
             hasNonSpace = true;
         }
     }
@@ -349,8 +349,60 @@ void printSerialMessages() {
 }
 
 void printMessages(){
-    if (messageCount > 0)
-    updateTFTsetupLine(8, messages[selectedMessage].text, 10); // heh, one liner no brackets #kewlsies #epix
+    
+    int x = 10;
+    int y = startY + startupLineHeight * 9;
+
+    int messageWidth = lcd.width() - x;
+    int messageHeight = lcd.height() - y;
+
+    lcd.setClipRect(x, y, messageWidth, messageHeight);
+    lcd.setTextWrap(true);
+
+    lcd.fillRect(x, y, messageWidth, messageHeight, TFT_BLACK);
+
+    if (messageCount > 0){
+        const char* text = messages[selectedMessage].text;
+
+        for (int size = 30; size >= 5; size--) {
+
+            float fontSize = size / 10.0;
+
+            lcd.fillRect(x, y, messageWidth, messageHeight, TFT_BLACK);
+
+            lcd.setTextSize(fontSize);
+            lcd.setCursor(x, y);
+
+            lcd.setTextColor(TFT_BLACK);
+            lcd.print(text);
+
+            int usedHeight =
+                lcd.getCursorY() - y + lcd.fontHeight();
+
+            if (usedHeight <= messageHeight) {
+                break;
+            }
+        }
+
+        lcd.setCursor(x, y);
+        lcd.fillRect(x, y, messageWidth, messageHeight, TFT_BLACK);
+        lcd.setTextColor(TFT_WHITE);
+        lcd.print(text);
+        lcd.clearClipRect();
+        lcd.setTextWrap(false);
+        return;
+    } else {
+        lcd.setTextSize(2);
+        lcd.setCursor(x, y);
+        lcd.print("No messages yet,,,,,,,, (._.)");
+
+        lcd.clearClipRect();
+        lcd.setTextWrap(false);
+        return;
+    }
+
+    lcd.clearClipRect();
+    lcd.setTextWrap(false);
 }
 
 bool refreshIdToken() {
@@ -456,8 +508,8 @@ void drawHeader(){
     updateTFTsetupLine(2, "", startX);
     lcd.drawString("================", startX, startY + startupLineHeight * 3);
 
-    lcd.setClipRect(10, 10, 75, 75);
-    lcd.drawJpg(nanoJPG, sizeof(nanoJPG), 10, 10);
+    lcd.setClipRect(10, 17, 75, 75);
+    lcd.drawJpg(nanoJPG, sizeof(nanoJPG), 10, 17);
     lcd.clearClipRect();
 }
 
@@ -501,37 +553,40 @@ std::string selectedMessageDate() {
 }
 
 void currentStatusHeader(){
-        std::string statusHeaderString2;
-        std::string statusHeaderString1;
+        std::string msgDate;
+        std::string msgIndex;
+        std::string pollInterval;
+        std::string pollingState;
 
     if (messageCount > 0){
-        std::string msgIndex = "Message " + std::to_string(selectedMessage + 1) + "/20";
-        std::string pollInterval = "";
-        std::string msgDate;
-        std::string pollingState;
+        msgIndex = "Message " + std::to_string(selectedMessage + 1) + "/20";
+        pollInterval = "";
 
         if (!(pollingInterval % 1000 == 0))
             pollInterval = "Polling Interval: " + std::to_string(pollingInterval) + "ms"; // cpp seems like it'd be easier cuz if I had to concatenate strings in C, ohh myy that'd be annoyign! but would be a fun exercise though!
         else
             pollInterval = "Polling Interval: " + std::to_string(pollingInterval/1000) + "s";
 
-            // oki the one liner without any brackets here does look a bit weird and hard to parse... im keeping it :P
-
-        statusHeaderString1 = msgIndex + " | " + pollInterval;
+            // oki the ifelse one liner without any brackets here does look a bit weird and hard to parse... im keeping it :P
 
         msgDate = selectedMessageDate();
-        pollingState = pollingEnabled ? "Active" : "Paused"; // this makes me wanna learn cpp a bit, i like the syntax, all I've known is C from cs50 brueh
-        statusHeaderString2 = msgDate + " | " + pollingState;
+        pollingState = pollingEnabled ? "Polling: Active" : "Polling: Paused"; // this makes me wanna learn cpp a bit, i like the syntax, all I've known is C from cs50 brueh
     } else {
-        statusHeaderString2 = "  No messages";
-        statusHeaderString1 = " available yet";    
+        std::string msgDate =  "";
+        std::string msgIndex = "   No messages";  // oka this is just if there's no messages
+        std::string pollInterval = " available yet...";
+        std::string pollingState = "";   
     }
     
-    lcd.setTextSize(1.1);
-    const char* statusHeader1 = statusHeaderString1.c_str();
-    const char* statusHeader2 = statusHeaderString2.c_str();
+    lcd.setTextSize(1);
+    const char* statusHeader1 = msgDate.c_str();
+    const char* statusHeader2 = msgIndex.c_str();
+    const char* statusHeader3 = pollInterval.c_str();
+    const char* statusHeader4 = pollingState.c_str();
     updateTFTsetupLine(4, statusHeader1, startX);
     updateTFTsetupLine(5, statusHeader2, startX);
+    updateTFTsetupLine(6, statusHeader3, startX);
+    updateTFTsetupLine(7, statusHeader4, startX);
 }
 
 void setupTFT(){
@@ -558,16 +613,39 @@ void setup() {
     updateTFTsetupLine(2, "  connect", startX);
     int dotStart = startX + lcd.textWidth("  connect");
     int dots = 0;
+    int dotsSecret = 0;
     const char* dotFrames[] = {"", ".", "..", "..."};
     
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
         Serial.print(".");
+        updateTFTsetupLine(1, "  Trying to", startX);
+        updateTFTsetupLine(2, "  connect", startX);
 
         if (dots < 4)
         {
             updateTFTsetupLine(2, dotFrames[dots], dotStart);
             dots = (dots + 1) % 4;
+
+            if (((dots + 1) % 4) == 0){
+                dotsSecret++;
+            }
+
+            if (dotsSecret == 8){
+                updateTFTsetupLine(1, "IM TRYING TO", startX);
+                updateTFTsetupLine(2, "CONNECT OKAUY", startX);
+            }
+
+            if (dotsSecret == 14){
+                updateTFTsetupLine(1, "smth's gotta", startX);
+                updateTFTsetupLine(2, "be wrong here..", startX);
+            }
+
+            if (dotsSecret == 18){
+                updateTFTsetupLine(1, "YO RESET UR", startX);
+                updateTFTsetupLine(2, "WIFI MAYBE..", startX);
+                dotsSecret = 0;
+            }
         }
 
     }

@@ -28,7 +28,7 @@ function isValidMessage(text) {
     return (
         text.trim().length > 0 &&
         text.length <= 200 &&
-        !/[^\x20-\x7E]/.test(text)
+        !/[^\x20-\x7E\n]/.test(text)
     );
 }
 
