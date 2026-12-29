@@ -327,6 +327,9 @@ void printMessages() {
     }
 
     Serial.println("===========================\n");
+
+    updateTFTsetupLine(3, "Message created at: ", startX);
+    updateTFTsetupLine(3, "Message created at:", startX + lcd.textWidth("Message created at: "));
 }
 
 bool refreshIdToken() {
@@ -435,15 +438,24 @@ void setupTFT(){
     lcd.drawString("   starting...",     startX, startY + startupLineHeight * 2);
     lcd.drawString("================", startX, startY + startupLineHeight * 3);
 
+    if (WiFi.status() == WL_CONNECTED){
+        updateTFTsetupLine(1, "   Wifi is", startX);
+        updateTFTsetupLine(2, "   Connected!", startX);
+    } else
+    {
+        updateTFTsetupLine(1, "   Wifi is", startX);
+        updateTFTsetupLine(2, "NOT Connected!", startX);
+    }
+
     lcd.setClipRect(10, 10, 75, 75);
     lcd.drawJpg(nanoJPG, sizeof(nanoJPG), 10, 10);
     lcd.clearClipRect();
 }
 
-void updateTFTsetupLine(int line, const char* newText) {
+void updateTFTsetupLine(int line, const char* newText, int startOfX) {
     int y = startY + startupLineHeight * line;
     
-    lcd.fillRect(startX, y, lcd.width() - startX, lcd.fontHeight(), TFT_BLACK);
+    lcd.fillRect(startOfX, y, lcd.width() - startOfX, lcd.fontHeight(), TFT_BLACK);
     lcd.drawString(newText, startX, y);
 }
 
@@ -457,10 +469,11 @@ void setup() {
     WiFi.begin(ssid, password);
 
     Serial.print("Connecting to WiFi");
-    lcd.drawString("   Trying to",  startX, startY + startupLineHeight);
-    lcd.drawString("   Connect",  startX, startY + startupLineHeight);
-    int dotStart = startX + lcd.textWidth("   Connect");
+    updateTFTsetupLine(1, "  Trying to", startX);
+    updateTFTsetupLine(2, "  connect", startX);
+    int dotStart = startX + lcd.textWidth("  connect");
     int dots = 0;
+    const char* dotFrames[] = {"", ".", "..", "..."};
     
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
@@ -468,20 +481,15 @@ void setup() {
 
         if (dots < 4)
         {
-            updateTFTsetupLine(2, ".");
-            dots++;
-        }
-        else
-        {
-            updateTFTsetupLine(2, "");
-            dots = 0;
+            updateTFTsetupLine(2, dotFrames[dots], dotStart);
+            dots = (dots + 1) % 4;
         }
 
     }
 
     Serial.println("\nWiFi connected!");
-    updateTFTsetupLine(1, "   Wifi is");
-    updateTFTsetupLine(2, "   Connected!");
+    updateTFTsetupLine(1, "   Wifi is", startX);
+    updateTFTsetupLine(2, "   Connected!", startX);
     
     while (!syncClock()) {
     delay(5000);
@@ -489,8 +497,8 @@ void setup() {
 
     while (!signInDevice()) {
     Serial.println("Retrying authentication...");
-    updateTFTsetupLine(1, "Retrying");
-    updateTFTsetupLine(2, "auth...");
+    updateTFTsetupLine(1, "Retrying", startX);
+    updateTFTsetupLine(2, "auth...", startX);
     delay(5000);
     }
 
@@ -520,26 +528,26 @@ void togglePolling() {
 void loop() {
     if (WiFi.status() != WL_CONNECTED) {
         Serial.println("yo WiFi's disconnected. Waiting...");
-        updateTFTsetupLine(1, "  wifi's gone!");
-        updateTFTsetupLine(2, "   waiting...");
+        updateTFTsetupLine(1, "  wifi's gone!", startX);
+        updateTFTsetupLine(2, "   waiting...", startX);
         delay(5000);
         return;
     }
 
     if (tokenNeedsRenewal()) {
         Serial.println("hold on im renewing thr authentication token real quick...");
-        updateTFTsetupLine(1, "renewing the");
-        updateTFTsetupLine(2, "auth token...");
+        updateTFTsetupLine(1, "renewing the", startX);
+        updateTFTsetupLine(2, "auth token...", startX);
 
         if (!refreshIdToken()) {
             Serial.println("Grr refresh failed. agh, signing in again...");
-            updateTFTsetupLine(1, "refresh failed!");
-            updateTFTsetupLine(2, "trying again...");
+            updateTFTsetupLine(1, "refresh failed!", startX);
+            updateTFTsetupLine(2, "trying again...", startX);
 
             if (!signInDevice()) {
                 Serial.println("Authentication frickin failed.");
-                updateTFTsetupLine(1, "auth frickin");
-                updateTFTsetupLine(2, "failed! D:");
+                updateTFTsetupLine(1, "auth frickin", startX);
+                updateTFTsetupLine(2, "failed! D:", startX);
                 delay(10000);
                 return;
             }
